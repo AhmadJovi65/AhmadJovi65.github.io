@@ -244,9 +244,12 @@ body.in-cat{--tint:color-mix(in srgb,var(--accent) 3%,transparent);--grid:color-
 .games{display:grid;gap:32px;padding-bottom:48px}
 .game{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:32px;animation:rise 300ms var(--ease) backwards;animation-delay:calc(250ms + var(--i,0) * 60ms)}
 .game h2{font-size:clamp(26px,3.4vw,40px);margin-bottom:24px}
-.shots{display:grid;grid-template-columns:2fr 1fr;grid-auto-rows:clamp(110px,13vw,170px);gap:12px}
-.shots>:first-child{grid-row:1/span var(--n,2)}
-.shot{position:relative;display:block;width:100%;height:100%;padding:0;background:var(--card-2);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;color:inherit;transition:transform 200ms var(--ease),border-color 200ms}
+.shots{--g:12px;--n:2;display:grid;gap:var(--g);align-items:start;
+  /* big slot = n small slots stacked + their gaps, so the big slot AND every small slot are exactly 16:9 */
+  grid-template-columns:calc(100% - var(--g) - (100% - var(--g) - (var(--n) - 1) * var(--g) * 16 / 9) / (var(--n) + 1)) minmax(0,1fr)}
+.shots.solo{grid-template-columns:minmax(0,1fr)}
+.shots>:first-child{grid-row:1/span var(--n)}
+.shot{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;background:var(--card-2);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;color:inherit;transition:transform 200ms var(--ease),border-color 200ms}
 button.shot{cursor:pointer}
 button.shot:hover{transform:translateY(-2px);border-color:var(--accent)}
 .shot img{width:100%;height:100%;object-fit:cover;transition:transform 300ms}
@@ -258,8 +261,6 @@ button.shot:hover img{transform:scale(1.03)}
 @media (max-width:860px){
   .win.wide{flex-direction:column;align-items:stretch}
   .game{padding:20px}
-  .shots{grid-template-columns:1fr 1fr;grid-auto-rows:150px}
-  .shots>:first-child{grid-column:1/-1;grid-row:auto;height:220px}
   .game-info{grid-template-columns:1fr}
   .portrait-wrap{
   margin-inline:auto;
@@ -279,6 +280,13 @@ button.shot:hover img{transform:scale(1.03)}
 .portrait .lg{position:absolute;left:0;top:0;opacity:0;pointer-events:none;filter:drop-shadow(0 0 16px var(--accent)) drop-shadow(0 0 48px var(--glow));transition:opacity 200ms var(--ease)}
 .portrait img:last-child{position:relative}
 .portrait-wrap:hover .lg{opacity:.5}
+/* phones: big slot on top (full width), small slots two per row; an odd last one stretches to fill the row */
+@media (max-width:420px){nav{gap:0}nav a{padding:0 8px;font-size:14px}}
+@media (max-width:640px){
+  .shots{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .shots>:first-child{grid-column:1/-1;grid-row:auto}
+  .shots>:last-child:nth-child(even){grid-column:1/-1}
+}
 ::view-transition-group(*){animation-duration:550ms;animation-timing-function:cubic-bezier(.22,1,.36,1)}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:350ms}
 
@@ -324,37 +332,18 @@ button.shot:hover img{transform:scale(1.03)}
 }
 
 /* SMALL: 1/3 lebar galeri */
-.cell.small {
-  grid-column: span 2;
-  grid-row: span 2;
-}
+.cell.small { grid-column: span 2; grid-row: span 2; }
 
 /* MEDIUM: 1/2 lebar galeri */
-.cell.medium {
-  grid-column: span 3;
-  grid-row: span 3;
-}
+.cell.medium { grid-column: span 3; grid-row: span 3; }
 
 /* LARGE: 2/3 lebar galeri */
-.cell.large {
-  grid-column: span 4;
-  grid-row: span 4;
-}
+.cell.large { grid-column: span 4; grid-row: span 4; }
 
 /* Tetap mempertahankan rasio gambar natural jika digunakan */
-.cell.nat {
-  aspect-ratio: auto;
-}
-
-.work.nat {
-  height: 100%;
-  aspect-ratio: auto;
-}
-
-.work.nat img {
-  height: 100%;
-  object-fit: contain;
-}
+.cell.nat { aspect-ratio: auto; }
+.work.nat { height: 100%; aspect-ratio: auto; }
+.work.nat img { height: 100%; object-fit: contain; }
 
 /* TABLET */
 @media (max-width: 860px) {
@@ -362,43 +351,19 @@ button.shot:hover img{transform:scale(1.03)}
     grid-template-columns: repeat(4, minmax(0, 1fr));
     grid-auto-rows: clamp(55px, 12vw, 104px);
   }
-
-  .cell.small {
-    grid-column: span 2;
-    grid-row: span 2;
-  }
-
-  .cell.medium {
-    grid-column: span 3;
-    grid-row: span 3;
-  }
-
-  .cell.large {
-    grid-column: span 4;
-    grid-row: span 4;
-  }
+  .cell.small  { grid-column: span 2; grid-row: span 2; }
+  .cell.medium { grid-column: span 3; grid-row: span 3; }
+  .cell.large  { grid-column: span 4; grid-row: span 4; }
 }
 
-/* MOBILE */
+/* MOBILE: one column, every card exactly 16:9 (sizes only matter on tablet and desktop) */
 @media (max-width: 560px) {
-  .works {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-rows: clamp(32px, 12vw, 72px);
-  }
-
-  .cell.small {
-    grid-column: span 1;
-    grid-row: span 2;
-  }
-
-  .cell.medium {
-    grid-column: span 2;
-    grid-row: span 2;
-  }
-
-  .cell.large {
-    grid-column: span 2;
-    grid-row: span 4;
+  .works { grid-template-columns: 1fr; grid-auto-rows: auto; }
+  .cell, .cell.small, .cell.medium, .cell.large {
+    grid-column: auto;
+    grid-row: auto;
+    height: auto;
+    aspect-ratio: 16 / 9;
   }
 }
 
@@ -541,14 +506,12 @@ const SITE = {
 
    To ADD a piece: copy one line and paste it inside the list.
    To REMOVE one: delete its line. To REORDER: move the line.
-   The first piece of each category is shown larger.
+   SIZE: add size:"small" (1/3 width), size:"medium" (1/2) or size:"large" (2/3) to any piece.
+   On phones every piece is full width. All pieces are 16:9 (photos are cropped to fit).
    The picture on each Home window comes from that category's `cover`.
-   All pieces are shown in 16:9 (photos are cropped to fit); the only
-   exception is images in VFX (see `naturalImages` below).
    Pieces with an empty src / youtube show as a plain placeholder.
    Put your image files in the `Asset` folder next to index.html.
    ========================================================== */
-
 const CATEGORIES = [
   {
     id: "env",
@@ -761,7 +724,6 @@ const CATEGORIES = [
         alt:"",
         desc:"Short description of this piece."
       },
-
       {
         type:"image",
         size:"medium",
@@ -800,25 +762,25 @@ const CATEGORIES = [
 const GAMES_INFO = { title: "Games", blurb: "Games I have helped build. Each one lists my role and where to play it." };
 const GAMES = [
   {
-    title: "Game Title 01",
+    title: "Grid Gambit",
     shots: [{ src:"", alt:"" }, { src:"", alt:"" }, { src:"", alt:"" }],
-    role: "3D Environment, VFX",
+    role: "3D Environment,UI/UX designer",
     desc: "Short description of the game and what you did on it.",
-    itch: "https://itch.io/"
+    itch: "https://alqmr.itch.io/grid-gambit"
   },
   {
-    title: "Game Title 02",
+    title: "Night Alley",
     shots: [{ src:"", alt:"" }, { src:"", alt:"" }, { src:"", alt:"" }],
-    role: "UI/UX",
+    role: "3d Environment,UI/UX designer",
     desc: "Short description of the game and what you did on it.",
-    itch: "https://itch.io/"
+    itch: "https://rayhanelmo.itch.io/night-alley"
   },
   {
-    title: "Game Title 03",
+    title: "After Bullet",
     shots: [{ src:"", alt:"" }, { src:"", alt:"" }, { src:"", alt:"" }],
-    role: "Game artist",
+    role: "Vfx Artist, UI/UX designer ",
     desc: "Short description of the game and what you did on it.",
-    itch: "https://itch.io/"
+    itch: "https://jovi-rulia.itch.io/after-bullet"
   }
 ];
 
@@ -898,37 +860,20 @@ document.addEventListener("click", e => { if (!panel.hidden && !e.target.closest
 
 /* category view */
 let current = null;
-
 function workHTML(w, i, c) {
   const t = thumb(w);
   const title = esc(w.title);
-
   const playable = w.type === "video" ? !!w.youtube : !!w.src;
 
-  // Pilihan ukuran karya
+  // size choice for each piece
   const validSizes = ["small", "medium", "large"];
-  const size = validSizes.includes(w.size)
-    ? w.size
-    : (i === 0 ? "large" : "small");
+  const size = validSizes.includes(w.size) ? w.size : (i === 0 ? "large" : "small");
 
-  const nat = c && c.naturalImages && w.type === "image" && !!w.src
-    ? " nat"
-    : "";
-
-  const media = t
-    ? `<img src="${esc(t)}" alt="${esc(w.alt || w.title)}" loading="lazy">`
-    : `<span class="ph">${title}</span>`;
-
-  const play = w.type === "video" && w.youtube
-    ? `<span class="play" aria-hidden="true"></span>`
-    : "";
-
+  const nat = c && c.naturalImages && w.type === "image" && !!w.src ? " nat" : "";
+  const media = t ? `<img src="${esc(t)}" alt="${esc(w.alt || w.title)}" loading="lazy">` : `<span class="ph">${title}</span>`;
+  const play = w.type === "video" && w.youtube ? `<span class="play" aria-hidden="true"></span>` : "";
   const label = `${title}${w.type === "video" && w.youtube ? ", play video" : ""}`;
-
-  const desc = w.desc
-    ? `<span>${esc(w.desc)}</span>`
-    : "";
-
+  const desc = w.desc ? `<span>${esc(w.desc)}</span>` : "";
   const panel = `<span class="work-d"><b>${title}</b>${desc}</span>`;
 
   return `<div class="cell ${size}${nat}">` + (playable
@@ -941,10 +886,8 @@ function renderCategory(c) {
   current = c;
   $("#cat-title").textContent = c.title;
   $("#cat-blurb").textContent = c.blurb;
-
   $("#works").className = "works";
   $("#works").innerHTML = c.works.map((w, i) => workHTML(w, i, c)).join("");
-
   document.title = `${c.title} | ${SITE.name}`;
 }
 $("#works").addEventListener("click", e => {
@@ -971,11 +914,11 @@ $("#works").addEventListener("click", e => {
   }
 });
 function gameHTML(g, i) {
-  const n = Math.max(2, g.shots.length - 1);
+  const n = Math.max(1, g.shots.length - 1);
   const shots = g.shots.map((x, k) => x.src
     ? `<button class="shot" type="button" data-src="${esc(x.src)}" data-alt="${esc(x.alt || g.title)}" aria-label="View screenshot ${k + 1} of ${esc(g.title)}"><img src="${esc(x.src)}" alt="${esc(x.alt || g.title)}" loading="lazy"></button>`
     : `<div class="shot"><span class="ph">Screenshot ${k + 1}</span></div>`).join("");
-  return `<article class="game" style="--i:${i}"><h2>${esc(g.title)}</h2><div class="shots" style="--n:${n}">${shots}</div>
+  return `<article class="game" style="--i:${i}"><h2>${esc(g.title)}</h2><div class="shots${g.shots.length < 2 ? " solo" : ""}" style="--n:${n}">${shots}</div>
     <div class="game-info"><div><p class="role"><span>My role</span>${esc(g.role)}</p><p>${esc(g.desc)}</p></div><a class="btn" href="${esc(g.itch)}" target="_blank" rel="noopener">Play on itch.io</a></div></article>`;
 }
 function renderGames() {
