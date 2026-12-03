@@ -127,10 +127,13 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-s
 .cat-top{padding:48px 0 40px}
 .cat-top h1{font-size:clamp(36px,6vw,72px);margin:16px 0 12px;outline:0}
 .cat-top p{color:var(--muted);max-width:56ch}
-.works{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-flow:dense;align-items:start;gap:16px;padding-bottom:48px}
+.works{--g:16px;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-flow:dense;align-items:start;gap:var(--g);padding-bottom:48px}
+/* with a big first card, the 3rd column is a hair narrower (7/18 of the gap) so the big card
+   AND every small card are exactly 16:9 while all gaps stay equal */
+.works.has-big{grid-template-columns:repeat(2,calc((100% - 2 * var(--g) + var(--g) * 7 / 18) / 3)) 1fr}
 .cat-foot{display:flex;justify-content:center;padding-bottom:96px}
 .work{position:relative;display:block;width:100%;height:100%;padding:0;background:var(--card-2);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;color:inherit;font:inherit;text-align:left;transition:transform 200ms,border-color 200ms}
-.cell.big{grid-column:span 2;grid-row:span 2;aspect-ratio:auto;align-self:stretch}
+.cell.big{grid-column:span 2;grid-row:span 2;aspect-ratio:16/9;align-self:start}
 .cell.nat,.work.nat{aspect-ratio:auto;height:auto}
 .work.nat img{height:auto;object-fit:contain}
 button.work{cursor:pointer}
@@ -273,13 +276,16 @@ button.shot:hover img{transform:scale(1.03)}
 .tools img{object-fit:contain}
 .tools .badge{display:grid;place-items:center;border:2px solid currentColor;border-radius:8px;font:600 calc(var(--tool-icon) * .4)/1 var(--font-head)}
 .tools p{color:var(--text);font-size:13px;line-height:1.3;text-align:center}
+.portrait .lg{position:absolute;left:0;top:0;opacity:0;pointer-events:none;filter:drop-shadow(0 0 16px var(--accent)) drop-shadow(0 0 48px var(--glow));transition:opacity 200ms var(--ease)}
+.portrait img:last-child{position:relative}
+.portrait-wrap:hover .lg{opacity:.5}
 ::view-transition-group(*){animation-duration:550ms;animation-timing-function:cubic-bezier(.22,1,.36,1)}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:350ms}
 
 @media (max-width:860px){
   .wins,.about{grid-template-columns:1fr}
   .win.lead{min-height:340px}
-  .works{grid-template-columns:1fr}
+  .works,.works.has-big{grid-template-columns:1fr}
   .cell.big{grid-column:auto;grid-row:auto;aspect-ratio:16/9}
   .btn{width:100%;justify-content:center}
   .hero .row{flex-direction:column;align-items:stretch}
@@ -288,6 +294,114 @@ button.shot:hover img{transform:scale(1.03)}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+
+/* ==========================================================
+   WORK GALLERY - THREE SIZE SYSTEM
+   ========================================================== */
+
+.works {
+  --g: 16px;
+
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-auto-rows: clamp(64px, 7.8vw, 96px);
+  grid-auto-flow: dense;
+  align-items: stretch;
+  gap: var(--g);
+  padding-bottom: 48px;
+}
+
+/* Ukuran Desktop */
+.cell {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  aspect-ratio: auto;
+  transition: transform 200ms var(--ease);
+}
+
+/* SMALL: 1/3 lebar galeri */
+.cell.small {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+/* MEDIUM: 1/2 lebar galeri */
+.cell.medium {
+  grid-column: span 3;
+  grid-row: span 3;
+}
+
+/* LARGE: 2/3 lebar galeri */
+.cell.large {
+  grid-column: span 4;
+  grid-row: span 4;
+}
+
+/* Tetap mempertahankan rasio gambar natural jika digunakan */
+.cell.nat {
+  aspect-ratio: auto;
+}
+
+.work.nat {
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+.work.nat img {
+  height: 100%;
+  object-fit: contain;
+}
+
+/* TABLET */
+@media (max-width: 860px) {
+  .works {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: clamp(55px, 12vw, 104px);
+  }
+
+  .cell.small {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+
+  .cell.medium {
+    grid-column: span 3;
+    grid-row: span 3;
+  }
+
+  .cell.large {
+    grid-column: span 4;
+    grid-row: span 4;
+  }
+}
+
+/* MOBILE */
+@media (max-width: 560px) {
+  .works {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: clamp(32px, 12vw, 72px);
+  }
+
+  .cell.small {
+    grid-column: span 1;
+    grid-row: span 2;
+  }
+
+  .cell.medium {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+
+  .cell.large {
+    grid-column: span 2;
+    grid-row: span 4;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -366,7 +480,7 @@ button.shot:hover img{transform:scale(1.03)}
         <p id="cat-blurb"></p>
       </div>
       <div class="works" id="works"></div>
-          </div>
+    </div>
   </div>
 </main>
 
@@ -388,13 +502,13 @@ button.shot:hover img{transform:scale(1.03)}
    1) SITE INFO: edit your name, texts and links here.
    ========================================================== */
 const SITE = {
-  name: "Ahamd Jovi D.R",
+  name: "JV",
   eyebrow: "Jovi | Portfolio",
   headline: "3D environments, VFX and game UI.",
   intro: "I build real-time game art end to end, from modelled scenes to the effects and interface that make them playable. Blender, Substance Painter, Unity, After Effects.",
   about: "Placeholder: write two or three plain sentences about yourself, what you study, and the kind of studio you want to join.",
   logo: "Asset/HEADER.png",                                      // your transparent PNG/typography, e.g. "Asset/logo.png" (shown in the hero)
-  photo: "Asset/PROFILE.png",                                     // optional portrait, e.g. "Asset/me.jpg"
+  photo: "Asset/PROFILE.png",                                     // your portrait as a transparent PNG, e.g. "Asset/me.png" (same system as the logo)
   aboutRows: [                                   // add or remove rows freely
     ["Focus",   "3D Environment Art, Game VFX, UI/UX"],
     ["Status",  "Student, open to internships"]
@@ -427,53 +541,247 @@ const SITE = {
 
    To ADD a piece: copy one line and paste it inside the list.
    To REMOVE one: delete its line. To REORDER: move the line.
-   The first piece of each category is shown larger, and its
-   picture is also used on the Home window.
+   The first piece of each category is shown larger.
+   The picture on each Home window comes from that category's `cover`.
    All pieces are shown in 16:9 (photos are cropped to fit); the only
    exception is images in VFX (see `naturalImages` below).
    Pieces with an empty src / youtube show as a plain placeholder.
    Put your image files in the `Asset` folder next to index.html.
    ========================================================== */
+
 const CATEGORIES = [
   {
     id: "env",
     title: "3D Environment",
     blurb: "Modular kits, props and full scenes built for real-time engines.",
+    cover: "Asset/Envi.png",
     works: [
-      { type:"image", title:"Environment 01", src:"Asset/6.png", alt:"", desc:"Short description of this piece." },
-      { type:"image", title:"Environment 02", src:"", alt:"", desc:"Short description of this piece." },
-      { type:"video", title:"Environment 03", youtube:"", desc:"Short description of this piece." },
-      { type:"image", title:"Environment 04", src:"", alt:"", desc:"Short description of this piece." },
-      { type:"video", title:"Environment 05", youtube:"", desc:"Short description of this piece." }
+      {
+        type:"image",
+        size:"large",
+        title:"Environment 01",
+        src:"Asset/3D ENVI/ENVI_00003.png",
+        alt:"",
+        desc:"Short description of this piece."
+      },
+      {
+        type:"image",
+        size:"medium",
+        title:"Environment 02",
+        src:"Asset/3D ENVI/ENVI_00008.png",
+        alt:"",
+        desc:"Short description of this piece."
+      },
+      {
+        type:"image",
+        size:"small",
+        title:"Environment 03",
+        src:"Asset/3D ENVI/ENVI_00004.png",
+        desc:"Short description of this piece."
+      },
+      {
+        type:"image",
+        size:"medium",
+        title:"Environment 04",
+        src:"Asset/3D ENVI/ENVI_00017.png",
+        alt:"",
+        desc:"Short description of this piece."
+      },
+      {
+        type:"image",
+        size:"small",
+        title:"Environment 03",
+        src:"Asset/3D ENVI/ENVI_00002.png",
+        desc:"Short description of this piece."
+      },
+      {
+        type:"image",
+        size:"small",
+        title:"Environment 05",
+        src:"Asset/3D ENVI/ENVI_00010.png",
+        desc:"Short description of this piece."
+      },
+      {
+        type:"image",
+        size:"large",
+        title:"Environment 01",
+        src:"Asset/3D ENVI/ENVI_00011.png",
+        alt:"",
+        desc:"Short description of this piece."
+      },
+      {
+        type:"image",
+        size:"small",
+        title:"Environment 05",
+        src:"Asset/3D ENVI/ENVI_00012.png",
+        desc:"Short description of this piece."
+      },
+      {
+        type:"image",
+        size:"large",
+        title:"Environment 01",
+        src:"Asset/3D ENVI/ENVI_00026.png",
+        alt:"",
+        desc:"Short description of this piece."
+      },
+      {
+        type:"image",
+        size:"small",
+        title:"Environment 03",
+        src:"Asset/3D ENVI/ENVI_00021.png",
+        desc:"Short description of this piece."
+      },
+      {
+        type:"image",
+        size:"small",
+        title:"Environment 03",
+        src:"Asset/3D ENVI/ENVI_00020.png",
+        desc:"Short description of this piece."
+      },
+      {
+        type:"image",
+        size:"medium",
+        title:"Environment 04",
+        src:"Asset/3D ENVI/ENVI_00023.png",
+        alt:"",
+        desc:"Short description of this piece."
+      },
+      {
+        type:"image",
+        size:"medium",
+        title:"Environment 04",
+        src:"Asset/3D ENVI/ENVI_00024.png",
+        alt:"",
+        desc:"Short description of this piece."
+      },
+      {
+        type:"image",
+        size:"small",
+        title:"Environment 03",
+        src:"Asset/3D ENVI/ENVI_00006.png",
+        desc:"Short description of this piece."
+      },
+      {
+        type:"image",
+        size:"small",
+        title:"Environment 03",
+        src:"Asset/3D ENVI/ENVI_00019.png",
+        desc:"Short description of this piece."
+      },
+      {
+        type:"image",
+        size:"small",
+        title:"Environment 03",
+        src:"Asset/3D ENVI/ENVI_00005.png",
+        desc:"Short description of this piece."
+      },
     ]
   },
+
   {
     id: "vfx",
     title: "VFX Art",
     blurb: "Real-time effects for Unity: impacts, magic, ambience.",
-    naturalImages: true,   // VFX images keep their own ratio. Delete this line to make them 16:9 too
+    cover: "Asset/VFX.png",
     works: [
-      { type:"video", title:"VFX 01", youtube:"zuk6ATf_wEg", desc:"Sasasssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssasasasa." },
-      { type:"video", title:"VFX 02", youtube:"", desc:"Short description of this piece." },
-      { type:"video", title:"VFX 03", youtube:"", desc:"Short description of this piece." },
-      { type:"image", title:"VFX 04", src:"", alt:"", desc:"Short description of this piece." },
-      { type:"video", title:"VFX 05", youtube:"", desc:"Short description of this piece." }
+      {
+        type:"video",
+        size:"large",
+        title:"VFX 01",
+        youtube:"jIXfR5sK9-E",
+        desc:"VFX Pack cheese."
+      },
+      {
+        type:"video",
+        size:"medium",
+        title:"VFX 02",
+        youtube:"4LjlusvSI2s",
+        desc:"Short description of this piece."
+      },
+      {
+        type:"video",
+        size:"small",
+        title:"VFX 03",
+        youtube:"",
+        desc:"Short description of this piece."
+      },
+      {
+        type:"image",
+        size:"medium",
+        title:"VFX 04",
+        src:"",
+        alt:"",
+        desc:"Short description of this piece."
+      },
+      {
+        type:"video",
+        size:"small",
+        title:"VFX 05",
+        youtube:"",
+        desc:"Short description of this piece."
+      }
     ]
   },
+
   {
     id: "ui",
     title: "UI/UX",
     blurb: "Game interface: HUDs, menus and the flow between them.",
+    cover: "Asset/UIUX.png",
     works: [
-      { type:"image", title:"UI/UX 01", src:"", alt:"", desc:"Short description of this piece." },
-      { type:"image", title:"UI/UX 02", src:"", alt:"", desc:"Short description of this piece." },
-      { type:"image", title:"UI/UX 03", src:"", alt:"", desc:"Short description of this piece." },
-      { type:"video", title:"UI/UX 04", youtube:"", desc:"Short description of this piece." },
-      { type:"image", title:"UI/UX 05", src:"", alt:"", desc:"Short description of this piece." },
-      { type:"image", title:"UI/UX 05", src:"", alt:"", desc:"Short description of this piece." }
+      {
+        type:"image",
+        size:"large",
+        title:"UI/UX 01",
+        src:"Asset/UI UX/GG1.png",
+        alt:"",
+        desc:"Short description of this piece."
+      },
+      {
+        type:"image",
+        size:"small",
+        title:"UI/UX 02",
+        src:"Asset/UI UX/GG2.png",
+        alt:"",
+        desc:"Short description of this piece."
+      },
+      {
+        type:"image",
+        size:"small",
+        title:"UI/UX 03",
+        src:"Asset/UI UX/GG3.png",
+        alt:"",
+        desc:"Short description of this piece."
+      },
+      {
+        type:"image",
+        size:"medium",
+        title:"UI/UX 03",
+        src:"Asset/UI UX/WILS1.png",
+        alt:"",
+        desc:"Short description of this piece."
+      },
+
+      {
+        type:"image",
+        size:"medium",
+        title:"UI/UX 05",
+        src:"",
+        alt:"",
+        desc:"Short description of this piece."
+      },
+      {
+        type:"image",
+        size:"small",
+        title:"UI/UX 05",
+        src:"",
+        alt:"",
+        desc:"Short description of this piece."
+      }
     ]
   }
 ];
+
 
 /* ==========================================================
    2b) YOUR GAMES: the 4th window on Home opens this list.
@@ -550,7 +858,7 @@ $("#about-rows").innerHTML = SITE.aboutRows.concat([["Tools", SITE.tools.map(t =
 const pieces = CATEGORIES.reduce((n, c) => n + c.works.length, 0);
 $("#stats").innerHTML = [[CATEGORIES.length, "disciplines"], [pieces, "pieces"], [SITE.tools.length, "tools"]].map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join("");
 $("#portrait").innerHTML = SITE.photo
-  ? `<img src="${esc(SITE.photo)}" alt="Portrait of ${esc(SITE.name)}">`
+  ? `<img class="lg" src="${esc(SITE.photo)}" alt=""><img src="${esc(SITE.photo)}" alt="Portrait of ${esc(SITE.name)}">`
   : "";
 $("#mail").textContent = SITE.email;
 $("#mail").href = "mailto:" + SITE.email;
@@ -559,7 +867,7 @@ $("#foot").textContent = `\u00A9 ${new Date().getFullYear()} ${SITE.name}`;
 
 /* home windows */
 $("#wins").innerHTML = CATEGORIES.map(c => {
-  const t = thumb(c.works[0] || {});
+  const t = c.cover || "";
   return `<a class="win glow" href="#${c.id}" data-win="${c.id}" style="view-transition-name:win-${c.id}">
     <span class="win-art">${t ? `<img src="${esc(t)}" alt="" loading="lazy">` : ""}</span>
     <span class="win-body"><span><h3>${esc(c.title)}</h3><p>${esc(c.blurb)}</p></span><span class="win-cta">Open work</span></span>
@@ -590,27 +898,53 @@ document.addEventListener("click", e => { if (!panel.hidden && !e.target.closest
 
 /* category view */
 let current = null;
+
 function workHTML(w, i, c) {
-  const t = thumb(w), title = esc(w.title);
+  const t = thumb(w);
+  const title = esc(w.title);
+
   const playable = w.type === "video" ? !!w.youtube : !!w.src;
-  const nat = c && c.naturalImages && w.type === "image" && !!w.src ? " nat" : "";   // keeps the image's own ratio
-  const media = t ? `<img src="${esc(t)}" alt="${esc(w.alt || w.title)}" loading="lazy">` : `<span class="ph">${title}</span>`;
-  const play = w.type === "video" && w.youtube ? `<span class="play" aria-hidden="true"></span>` : "";
+
+  // Pilihan ukuran karya
+  const validSizes = ["small", "medium", "large"];
+  const size = validSizes.includes(w.size)
+    ? w.size
+    : (i === 0 ? "large" : "small");
+
+  const nat = c && c.naturalImages && w.type === "image" && !!w.src
+    ? " nat"
+    : "";
+
+  const media = t
+    ? `<img src="${esc(t)}" alt="${esc(w.alt || w.title)}" loading="lazy">`
+    : `<span class="ph">${title}</span>`;
+
+  const play = w.type === "video" && w.youtube
+    ? `<span class="play" aria-hidden="true"></span>`
+    : "";
+
   const label = `${title}${w.type === "video" && w.youtube ? ", play video" : ""}`;
-  const desc = w.desc ? `<span>${esc(w.desc)}</span>` : "";
+
+  const desc = w.desc
+    ? `<span>${esc(w.desc)}</span>`
+    : "";
+
   const panel = `<span class="work-d"><b>${title}</b>${desc}</span>`;
-  return `<div class="cell${nat}">` + (playable
+
+  return `<div class="cell ${size}${nat}">` + (playable
     ? `<button class="work glow${nat}" style="--i:${i}" type="button" data-i="${i}" aria-label="${label}">${media}${play}${panel}</button>`
-    : `<div class="work glow${nat}" style="--i:${i}" role="img" aria-label="${title}">${media}${panel}</div>`) + `</div>`;
+    : `<div class="work glow${nat}" style="--i:${i}" role="img" aria-label="${title}">${media}${panel}</div>`
+  ) + `</div>`;
 }
+
 function renderCategory(c) {
   current = c;
   $("#cat-title").textContent = c.title;
   $("#cat-blurb").textContent = c.blurb;
+
   $("#works").className = "works";
   $("#works").innerHTML = c.works.map((w, i) => workHTML(w, i, c)).join("");
-  const first = $("#works .cell");   // the first piece is the big one (needs 3+ pieces to fill the layout)
-  if (first && c.works.length >= 3 && !first.classList.contains("nat")) first.classList.add("big");
+
   document.title = `${c.title} | ${SITE.name}`;
 }
 $("#works").addEventListener("click", e => {
@@ -698,7 +1032,7 @@ function route() {
   const id = location.hash.slice(1);
   const c = CATEGORIES.find(x => x.id === id);
   const g = id === "games", v = !!c || g;
-const swap = () => {
+  const swap = () => {
 
     // STOP YOUTUBE VIDEO WHEN LEAVING CATEGORY
     if (!v) {
