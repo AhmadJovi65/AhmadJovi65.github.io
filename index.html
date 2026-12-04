@@ -244,16 +244,6 @@ body.in-cat{--tint:color-mix(in srgb,var(--accent) 3%,transparent);--grid:color-
 .games{display:grid;gap:32px;padding-bottom:48px}
 .game{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:32px;animation:rise 300ms var(--ease) backwards;animation-delay:calc(250ms + var(--i,0) * 60ms)}
 .game h2{font-size:clamp(26px,3.4vw,40px);margin-bottom:24px}
-.shots{--g:12px;--n:2;display:grid;gap:var(--g);align-items:start;
-  /* big slot = n small slots stacked + their gaps, so the big slot AND every small slot are exactly 16:9 */
-  grid-template-columns:calc(100% - var(--g) - (100% - var(--g) - (var(--n) - 1) * var(--g) * 16 / 9) / (var(--n) + 1)) minmax(0,1fr)}
-.shots.solo{grid-template-columns:minmax(0,1fr)}
-.shots>:first-child{grid-row:1/span var(--n)}
-.shot{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;background:var(--card-2);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;color:inherit;transition:transform 200ms var(--ease),border-color 200ms}
-button.shot{cursor:pointer}
-button.shot:hover{transform:translateY(-2px);border-color:var(--accent)}
-.shot img{width:100%;height:100%;object-fit:cover;transition:transform 300ms}
-button.shot:hover img{transform:scale(1.03)}
 .game-info{display:grid;grid-template-columns:1fr auto;gap:24px 32px;align-items:end;margin-top:24px}
 .game-info p{color:var(--muted);max-width:64ch}
 .game-info .role{color:var(--text);margin-bottom:6px}
@@ -280,13 +270,7 @@ button.shot:hover img{transform:scale(1.03)}
 .portrait .lg{position:absolute;left:0;top:0;opacity:0;pointer-events:none;filter:drop-shadow(0 0 16px var(--accent)) drop-shadow(0 0 48px var(--glow));transition:opacity 200ms var(--ease)}
 .portrait img:last-child{position:relative}
 .portrait-wrap:hover .lg{opacity:.5}
-/* phones: big slot on top (full width), small slots two per row; an odd last one stretches to fill the row */
 @media (max-width:420px){nav{gap:0}nav a{padding:0 8px;font-size:14px}}
-@media (max-width:640px){
-  .shots{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .shots>:first-child{grid-column:1/-1;grid-row:auto}
-  .shots>:last-child:nth-child(even){grid-column:1/-1}
-}
 ::view-transition-group(*){animation-duration:550ms;animation-timing-function:cubic-bezier(.22,1,.36,1)}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:350ms}
 
@@ -305,7 +289,7 @@ button.shot:hover img{transform:scale(1.03)}
 
 
 /* ==========================================================
-   WORK GALLERY - THREE SIZE SYSTEM
+   WORK GALLERY - FOUR SIZE SYSTEM
    ========================================================== */
 
 .works {
@@ -340,6 +324,9 @@ button.shot:hover img{transform:scale(1.03)}
 /* LARGE: 2/3 lebar galeri */
 .cell.large { grid-column: span 4; grid-row: span 4; }
 
+/* PORTRAIT (9:16): 1/3 lebar galeri, tinggi vertikal */
+.cell.portrait, .cell.potrait { grid-column: span 2; grid-row: span 6; }
+
 /* Tetap mempertahankan rasio gambar natural jika digunakan */
 .cell.nat { aspect-ratio: auto; }
 .work.nat { height: 100%; aspect-ratio: auto; }
@@ -354,9 +341,10 @@ button.shot:hover img{transform:scale(1.03)}
   .cell.small  { grid-column: span 2; grid-row: span 2; }
   .cell.medium { grid-column: span 3; grid-row: span 3; }
   .cell.large  { grid-column: span 4; grid-row: span 4; }
+  .cell.portrait, .cell.potrait { grid-column: span 2; grid-row: span 6; }
 }
 
-/* MOBILE: one column, every card exactly 16:9 (sizes only matter on tablet and desktop) */
+/* MOBILE: one column, landscape cards 16:9 & portrait cards 9:16 */
 @media (max-width: 560px) {
   .works { grid-template-columns: 1fr; grid-auto-rows: auto; }
   .cell, .cell.small, .cell.medium, .cell.large {
@@ -365,6 +353,35 @@ button.shot:hover img{transform:scale(1.03)}
     height: auto;
     aspect-ratio: 16 / 9;
   }
+  .cell.portrait, .cell.potrait {
+    grid-column: auto;
+    grid-row: auto;
+    height: auto;
+    aspect-ratio: 9 / 16;
+  }
+}
+
+/* ==========================================================
+   GAMES SHOWCASE - SINGLE CENTERED FLEX WINDOW
+   ========================================================== */
+.game-media {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+}
+.game-media .cell {
+  flex: 0 1 920px;
+  width: 100%;
+  max-width: 920px;
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+.game-media .cell.portrait,
+.game-media .cell.potrait {
+  flex-basis: 380px;
+  max-width: 380px;
+  aspect-ratio: 9 / 16;
 }
 
 </style>
@@ -502,12 +519,12 @@ const SITE = {
 
    PHOTO:  { type:"image", title:"Name", src:"Asset/env-01.png", alt:"what it shows", desc:"Text in the hover window" }
    VIDEO:  { type:"video", title:"Name", youtube:"dQw4w9WgXcQ", desc:"Text in the hover window" }
-           (the part after v= in the YouTube link, or after youtu.be/)
+           (the part after v= in the YouTube link, or after youtu.be/; add optional thumb:"Asset/..." to override YouTube's HD thumbnail)
 
    To ADD a piece: copy one line and paste it inside the list.
    To REMOVE one: delete its line. To REORDER: move the line.
-   SIZE: add size:"small" (1/3 width), size:"medium" (1/2) or size:"large" (2/3) to any piece.
-   On phones every piece is full width. All pieces are 16:9 (photos are cropped to fit).
+   SIZE: add size:"small" (1/3 width), size:"medium" (1/2), size:"large" (2/3) or size:"portrait" (9:16 vertical) to any piece.
+   On phones landscape pieces are 16:9 and portrait pieces are 9:16.
    The picture on each Home window comes from that category's `cover`.
    Pieces with an empty src / youtube show as a plain placeholder.
    Put your image files in the `Asset` folder next to index.html.
@@ -523,7 +540,7 @@ const CATEGORIES = [
         type:"image",
         size:"large",
         title:"Environment 01",
-        src:"Asset/3D ENVI/ENVI_00003.png",
+        src:"Asset/3D ENVI/ENVI_00003.webp",
         alt:"",
         desc:"Short description of this piece."
       },
@@ -531,7 +548,7 @@ const CATEGORIES = [
         type:"image",
         size:"medium",
         title:"Environment 02",
-        src:"Asset/3D ENVI/ENVI_00008.png",
+        src:"Asset/3D ENVI/ENVI_00008.webp",
         alt:"",
         desc:"Short description of this piece."
       },
@@ -539,14 +556,14 @@ const CATEGORIES = [
         type:"image",
         size:"small",
         title:"Environment 03",
-        src:"Asset/3D ENVI/ENVI_00004.png",
+        src:"Asset/3D ENVI/ENVI_00004.webp",
         desc:"Short description of this piece."
       },
       {
         type:"image",
         size:"medium",
         title:"Environment 04",
-        src:"Asset/3D ENVI/ENVI_00017.png",
+        src:"Asset/3D ENVI/ENVI_00017.webp",
         alt:"",
         desc:"Short description of this piece."
       },
@@ -554,21 +571,21 @@ const CATEGORIES = [
         type:"image",
         size:"small",
         title:"Environment 03",
-        src:"Asset/3D ENVI/ENVI_00002.png",
+        src:"Asset/3D ENVI/ENVI_00002.webp",
         desc:"Short description of this piece."
       },
       {
         type:"image",
         size:"small",
         title:"Environment 05",
-        src:"Asset/3D ENVI/ENVI_00010.png",
+        src:"Asset/3D ENVI/ENVI_00010.webp",
         desc:"Short description of this piece."
       },
       {
         type:"image",
         size:"large",
         title:"Environment 01",
-        src:"Asset/3D ENVI/ENVI_00011.png",
+        src:"Asset/3D ENVI/ENVI_00011.webp",
         alt:"",
         desc:"Short description of this piece."
       },
@@ -576,14 +593,14 @@ const CATEGORIES = [
         type:"image",
         size:"small",
         title:"Environment 05",
-        src:"Asset/3D ENVI/ENVI_00012.png",
+        src:"Asset/3D ENVI/ENVI_00012.webp",
         desc:"Short description of this piece."
       },
       {
         type:"image",
         size:"large",
         title:"Environment 01",
-        src:"Asset/3D ENVI/ENVI_00026.png",
+        src:"Asset/3D ENVI/ENVI_00026.webp",
         alt:"",
         desc:"Short description of this piece."
       },
@@ -591,21 +608,21 @@ const CATEGORIES = [
         type:"image",
         size:"small",
         title:"Environment 03",
-        src:"Asset/3D ENVI/ENVI_00021.png",
+        src:"Asset/3D ENVI/ENVI_00021.webp",
         desc:"Short description of this piece."
       },
       {
         type:"image",
         size:"small",
         title:"Environment 03",
-        src:"Asset/3D ENVI/ENVI_00020.png",
+        src:"Asset/3D ENVI/ENVI_00020.webp",
         desc:"Short description of this piece."
       },
       {
         type:"image",
         size:"medium",
         title:"Environment 04",
-        src:"Asset/3D ENVI/ENVI_00023.png",
+        src:"Asset/3D ENVI/ENVI_00023.webp",
         alt:"",
         desc:"Short description of this piece."
       },
@@ -613,7 +630,7 @@ const CATEGORIES = [
         type:"image",
         size:"medium",
         title:"Environment 04",
-        src:"Asset/3D ENVI/ENVI_00024.png",
+        src:"Asset/3D ENVI/ENVI_00024.webp",
         alt:"",
         desc:"Short description of this piece."
       },
@@ -621,21 +638,21 @@ const CATEGORIES = [
         type:"image",
         size:"small",
         title:"Environment 03",
-        src:"Asset/3D ENVI/ENVI_00006.png",
+        src:"Asset/3D ENVI/ENVI_00006.webp",
         desc:"Short description of this piece."
       },
       {
         type:"image",
         size:"small",
         title:"Environment 03",
-        src:"Asset/3D ENVI/ENVI_00019.png",
+        src:"Asset/3D ENVI/ENVI_00019.webp",
         desc:"Short description of this piece."
       },
       {
         type:"image",
         size:"small",
         title:"Environment 03",
-        src:"Asset/3D ENVI/ENVI_00005.png",
+        src:"Asset/3D ENVI/ENVI_00005.webp",
         desc:"Short description of this piece."
       },
     ]
@@ -651,38 +668,44 @@ const CATEGORIES = [
         type:"video",
         size:"large",
         title:"VFX 01",
-        youtube:"jIXfR5sK9-E",
+        youtube:"Wl2M71vwBfw",
         desc:"VFX Pack cheese."
       },
       {
         type:"video",
         size:"medium",
         title:"VFX 02",
-        youtube:"4LjlusvSI2s",
+        youtube:"YmLAG7QGu-o",
         desc:"Short description of this piece."
       },
       {
         type:"video",
         size:"small",
         title:"VFX 03",
-        youtube:"",
+        youtube:"zRBvuQSpijk",
         desc:"Short description of this piece."
       },
       {
-        type:"image",
+        type:"video",
         size:"medium",
         title:"VFX 04",
-        src:"",
-        alt:"",
+        youtube:"PNEM_VHdtD4",
         desc:"Short description of this piece."
       },
       {
         type:"video",
         size:"small",
         title:"VFX 05",
-        youtube:"",
+        youtube:"8wAalXqZh-c",
         desc:"Short description of this piece."
-      }
+      },
+      {
+        type:"video",
+        size:"medium",
+        title:"VFX 02",
+        youtube:"uVx3joE3gYA",
+        desc:"Short description of this piece."
+      },
     ]
   },
 
@@ -717,29 +740,47 @@ const CATEGORIES = [
         desc:"Short description of this piece."
       },
       {
-        type:"image",
+        type:"video",
         size:"medium",
         title:"UI/UX 03",
-        src:"Asset/UI UX/WILS1.png",
+        youtube:"ONdVW_QCx9I",
         alt:"",
         desc:"Short description of this piece."
       },
       {
-        type:"image",
+        type:"video",
         size:"medium",
         title:"UI/UX 05",
-        src:"",
+        youtube:"gPdvJOaDH7A",
         alt:"",
         desc:"Short description of this piece."
       },
       {
         type:"image",
         size:"small",
-        title:"UI/UX 05",
-        src:"",
+        title:"UI/UX 03",
+        src:"Asset/UI UX/GG3.png",
         alt:"",
         desc:"Short description of this piece."
-      }
+      },
+      
+      {
+        type:"video",
+        size:"large",
+        title:"UI/UX 01",
+        youtube:"W0SitIxrMXM",
+        alt:"",
+        desc:"Short description of this piece."
+      },
+      {
+        type:"image",
+        size:"small",
+        title:"UI/UX 03",
+        src:"Asset/UI UX/GG3.png",
+        alt:"",
+        desc:"Short description of this piece."
+      },
+      
     ]
   }
 ];
@@ -751,10 +792,9 @@ const CATEGORIES = [
    One block = one game. To ADD a game: copy a whole { ... } block.
    To REMOVE one: delete its block.
      title : game title (shown on top)
-     shots : screenshots. The FIRST one is the big slot, the rest are
-             small slots. Add or remove lines as you like.
-             { src:"Asset/game1-a.png", alt:"what it shows" }
-             (empty src = plain placeholder)
+     shots : 1 featured window per game (same mechanism as `works`:
+             type:"image" or "video", size:"large" (or "portrait"),
+             title, src / youtube, desc)
      role  : what you did on this game
      desc  : short description
      itch  : your itch.io link for the game
@@ -763,21 +803,27 @@ const GAMES_INFO = { title: "Games", blurb: "Games I have helped build. Each one
 const GAMES = [
   {
     title: "Grid Gambit",
-    shots: [{ src:"", alt:"" }, { src:"", alt:"" }, { src:"", alt:"" }],
+    shots: [
+      { type:"image", size:"large", title:"Grid Gambit", src:"Asset/UI UX/GG1.png", alt:"", desc:"" }
+    ],
     role: "3D Environment,UI/UX designer",
     desc: "Short description of the game and what you did on it.",
     itch: "https://alqmr.itch.io/grid-gambit"
   },
   {
     title: "Night Alley",
-    shots: [{ src:"", alt:"" }, { src:"", alt:"" }, { src:"", alt:"" }],
+    shots: [
+      { type:"image", size:"large", title:"Night Alley", src:"Asset/UI UX/NA.png", alt:"", desc:"" }
+    ],
     role: "3d Environment,UI/UX designer",
     desc: "Short description of the game and what you did on it.",
     itch: "https://rayhanelmo.itch.io/night-alley"
   },
   {
     title: "After Bullet",
-    shots: [{ src:"", alt:"" }, { src:"", alt:"" }, { src:"", alt:"" }],
+    shots: [
+      { type:"video", size:"large", title:"After Bullet", youtube:"gPdvJOaDH7A", alt:"", desc:"" }
+    ],
     role: "Vfx Artist, UI/UX designer ",
     desc: "Short description of the game and what you did on it.",
     itch: "https://jovi-rulia.itch.io/after-bullet"
@@ -791,7 +837,9 @@ const DEFAULT_LEAD = "env";   // which category is big when the site first loads
    ========================================================== */
 const $  = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const thumb = w => w.type === "video" ? (w.youtube ? `https://i.ytimg.com/vi/${encodeURIComponent(w.youtube)}/hqdefault.jpg` : "") : (w.src || "");
+const thumb = w => w.type === "video"
+  ? (w.thumb || w.src || (w.youtube ? `https://i.ytimg.com/vi/${encodeURIComponent(w.youtube)}/maxresdefault.jpg` : ""))
+  : (w.src || "");
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* static texts */
@@ -863,22 +911,24 @@ let current = null;
 function workHTML(w, i, c) {
   const t = thumb(w);
   const title = esc(w.title);
+  const fallbackTitle = title || `Screenshot ${i + 1}`;
   const playable = w.type === "video" ? !!w.youtube : !!w.src;
 
   // size choice for each piece
-  const validSizes = ["small", "medium", "large"];
+  const validSizes = ["small", "medium", "large", "portrait", "potrait"];
   const size = validSizes.includes(w.size) ? w.size : (i === 0 ? "large" : "small");
 
   const nat = c && c.naturalImages && w.type === "image" && !!w.src ? " nat" : "";
-  const media = t ? `<img src="${esc(t)}" alt="${esc(w.alt || w.title)}" loading="lazy">` : `<span class="ph">${title}</span>`;
+  const ytAttr = w.type === "video" && !w.thumb && !w.src && w.youtube ? ` data-yt="${esc(w.youtube)}"` : "";
+  const media = t ? `<img src="${esc(t)}"${ytAttr} alt="${esc(w.alt || fallbackTitle)}" loading="lazy">` : `<span class="ph">${fallbackTitle}</span>`;
   const play = w.type === "video" && w.youtube ? `<span class="play" aria-hidden="true"></span>` : "";
-  const label = `${title}${w.type === "video" && w.youtube ? ", play video" : ""}`;
+  const label = `${fallbackTitle}${w.type === "video" && w.youtube ? ", play video" : ""}`;
   const desc = w.desc ? `<span>${esc(w.desc)}</span>` : "";
-  const panel = `<span class="work-d"><b>${title}</b>${desc}</span>`;
+  const panel = (title || desc) ? `<span class="work-d">${title ? `<b>${title}</b>` : ""}${desc}</span>` : "";
 
   return `<div class="cell ${size}${nat}">` + (playable
     ? `<button class="work glow${nat}" style="--i:${i}" type="button" data-i="${i}" aria-label="${label}">${media}${play}${panel}</button>`
-    : `<div class="work glow${nat}" style="--i:${i}" role="img" aria-label="${title}">${media}${panel}</div>`
+    : `<div class="work glow${nat}" style="--i:${i}" role="img" aria-label="${fallbackTitle}">${media}${panel}</div>`
   ) + `</div>`;
 }
 
@@ -890,10 +940,20 @@ function renderCategory(c) {
   $("#works").innerHTML = c.works.map((w, i) => workHTML(w, i, c)).join("");
   document.title = `${c.title} | ${SITE.name}`;
 }
+function ytFallback(img) {
+  const id = img && img.dataset && img.dataset.yt;
+  if (!id || img.dataset.ytTried) return;
+  img.dataset.ytTried = "1";
+  img.src = `https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg`;
+}
+$("#works").addEventListener("error", e => { if (e.target.tagName === "IMG") ytFallback(e.target); }, true);
+$("#works").addEventListener("load", e => { if (e.target.tagName === "IMG" && e.target.naturalWidth <= 120) ytFallback(e.target); }, true);
 $("#works").addEventListener("click", e => {
   const el = e.target.closest("button.work");
-  if (!el || !current) return;
-  const w = current.works[el.dataset.i];
+  if (!el) return;
+  const gameEl = el.closest("[data-game]");
+  const w = current ? current.works[el.dataset.i] : (gameEl ? GAMES[gameEl.dataset.game].shots[el.dataset.i] : null);
+  if (!w) return;
 
   if (w.type === "video") {
     // Build the YouTube player
@@ -914,11 +974,8 @@ $("#works").addEventListener("click", e => {
   }
 });
 function gameHTML(g, i) {
-  const n = Math.max(1, g.shots.length - 1);
-  const shots = g.shots.map((x, k) => x.src
-    ? `<button class="shot" type="button" data-src="${esc(x.src)}" data-alt="${esc(x.alt || g.title)}" aria-label="View screenshot ${k + 1} of ${esc(g.title)}"><img src="${esc(x.src)}" alt="${esc(x.alt || g.title)}" loading="lazy"></button>`
-    : `<div class="shot"><span class="ph">Screenshot ${k + 1}</span></div>`).join("");
-  return `<article class="game" style="--i:${i}"><h2>${esc(g.title)}</h2><div class="shots${g.shots.length < 2 ? " solo" : ""}" style="--n:${n}">${shots}</div>
+  const shots = g.shots.slice(0, 1).map((w, k) => workHTML(w, k)).join("");
+  return `<article class="game" data-game="${i}" style="--i:${i}"><h2>${esc(g.title)}</h2><div class="game-media">${shots}</div>
     <div class="game-info"><div><p class="role"><span>My role</span>${esc(g.role)}</p><p>${esc(g.desc)}</p></div><a class="btn" href="${esc(g.itch)}" target="_blank" rel="noopener">Play on itch.io</a></div></article>`;
 }
 function renderGames() {
@@ -929,11 +986,6 @@ function renderGames() {
   $("#works").innerHTML = GAMES.map(gameHTML).join("");
   document.title = `${GAMES_INFO.title} | ${SITE.name}`;
 }
-$("#works").addEventListener("click", e => {
-  const b = e.target.closest("button.shot");
-  if (!b) return;
-  const lb = $("#lb"); $("img", lb).src = b.dataset.src; $("img", lb).alt = b.dataset.alt; lb.showModal();
-});
 $("#lb").addEventListener("click", e => { if (e.target === e.currentTarget || e.target.id === "lb-close") e.currentTarget.close(); });
 
 /* background parallax: layers move slower than the page */
