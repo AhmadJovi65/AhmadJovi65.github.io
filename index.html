@@ -487,8 +487,8 @@ const SITE = {
   name: "JV",
   eyebrow: "Jovi | Portfolio",
   headline: "3D environments, VFX and game UI.",
-  intro: "I build real-time game art end to end, from modelled scenes to the effects and interface that make them playable. Blender, Substance Painter, Unity, After Effects.",
-  about: "Placeholder: write two or three plain sentences about yourself, what you study, and the kind of studio you want to join.",
+  intro: "Game Artist specializing in 3D Environment Art, Visual Effects, and UI/UX Design. Passionate about creating immersive worlds and engaging visual experiences.",
+  about: "I'm Ahmad Jovi, a game artist passionate about creating engaging visual experiences for games. My work focuses on 3D Environment Art, Visual Effects, and UI/UX Design",
   logo: "Asset/HEADER.png",                                      // your transparent PNG/typography, e.g. "Asset/logo.png" (shown in the hero)
   photo: "Asset/PROFILE.png",                                     // your portrait as a transparent PNG, e.g. "Asset/me.png" (same system as the logo)
   aboutRows: [                                   // add or remove rows freely
@@ -504,11 +504,11 @@ const SITE = {
     { name: "After Effects",     img: "" },
     { name: "Affinity",          img: "", badge: "Af" }
   ],
-  email: "you@example.com",                      // TODO: your real email
+  email: "ahmadjovi65@gmail.com",                      // TODO: your real email
   links: [                                       // TODO: replace with your profiles, remove what you don't use
-    ["ArtStation", "https://www.artstation.com/"],
-    ["LinkedIn",   "https://www.linkedin.com/"],
-    ["YouTube",    "https://www.youtube.com/"]
+    ["Instagram", "https://www.instagram.com/nasuu._/"],
+    ["itch io",   "https://jovi-rulia.itch.io/"],
+
   ]
 };
 
@@ -532,7 +532,7 @@ const SITE = {
 const CATEGORIES = [
   {
     id: "env",
-    title: "3D Environment",
+    title: "3D Arts",
     blurb: "Modular kits, props and full scenes built for real-time engines.",
     cover: "Asset/ENVI.png",
     works: [
@@ -716,10 +716,10 @@ const CATEGORIES = [
     cover: "Asset/UIUX.png",
     works: [
       {
-        type:"image",
+        type:"video",
         size:"large",
         title:"UI/UX 01",
-        src:"Asset/UI UX/GG1.png",
+        youtube:"zZ1MjDGvhKo",
         alt:"",
         desc:"Short description of this piece."
       },
@@ -727,7 +727,7 @@ const CATEGORIES = [
         type:"image",
         size:"small",
         title:"UI/UX 02",
-        src:"Asset/UI UX/GG2.png",
+        src:"Asset/UI UX/GG2.webp",
         alt:"",
         desc:"Short description of this piece."
       },
@@ -735,7 +735,7 @@ const CATEGORIES = [
         type:"image",
         size:"small",
         title:"UI/UX 03",
-        src:"Asset/UI UX/GG3.png",
+        src:"Asset/UI UX/GG3.webp",
         alt:"",
         desc:"Short description of this piece."
       },
@@ -751,7 +751,7 @@ const CATEGORIES = [
         type:"video",
         size:"medium",
         title:"UI/UX 05",
-        youtube:"gPdvJOaDH7A",
+        youtube:"4DB80c3xITg",
         alt:"",
         desc:"Short description of this piece."
       },
@@ -759,7 +759,7 @@ const CATEGORIES = [
         type:"image",
         size:"small",
         title:"UI/UX 03",
-        src:"Asset/UI UX/GG3.png",
+        src:"Asset/UI UX/pnHuZ_.png",
         alt:"",
         desc:"Short description of this piece."
       },
@@ -776,7 +776,7 @@ const CATEGORIES = [
         type:"image",
         size:"small",
         title:"UI/UX 03",
-        src:"Asset/UI UX/GG3.png",
+        src:"Asset/UI UX/heyswT.png",
         alt:"",
         desc:"Short description of this piece."
       },
@@ -799,24 +799,24 @@ const CATEGORIES = [
      desc  : short description
      itch  : your itch.io link for the game
    ========================================================== */
-const GAMES_INFO = { title: "Games", blurb: "Games I have helped build. Each one lists my role and where to play it." };
+const GAMES_INFO = { title: "Games Development", blurb: "Games I have helped build. Each one lists my role and where to play it." };
 const GAMES = [
   {
     title: "Grid Gambit",
     shots: [
-      { type:"image", size:"large", title:"Grid Gambit", src:"Asset/UI UX/GG1.png", alt:"", desc:"" }
+      { type:"image", size:"large", title:"Grid Gambit", src:"Asset/UI UX/GG1.webp", alt:"", desc:"" }
     ],
     role: "3D Environment,UI/UX designer",
-    desc: "Short description of the game and what you did on it.",
+    desc: "Grid Gambit is a grid-based tactical puzzle game. Players are challenged to move their pieces on the grid board, face off against enemies, and keep an eye on the enemy’s action roulette, which moves every time a player makes a move.",
     itch: "https://alqmr.itch.io/grid-gambit"
   },
   {
     title: "Night Alley",
     shots: [
-      { type:"image", size:"large", title:"Night Alley", src:"Asset/UI UX/NA.png", alt:"", desc:"" }
+      { type:"image", size:"large", title:"Night Alley", src:"Asset/UI UX/NA.webp", alt:"", desc:"" }
     ],
     role: "3d Environment,UI/UX designer",
-    desc: "Short description of the game and what you did on it.",
+    desc: "A psychological horror walking experience through an endless Indonesian alley.",
     itch: "https://rayhanelmo.itch.io/night-alley"
   },
   {
@@ -825,8 +825,26 @@ const GAMES = [
       { type:"video", size:"large", title:"After Bullet", youtube:"gPdvJOaDH7A", alt:"", desc:"" }
     ],
     role: "Vfx Artist, UI/UX designer ",
-    desc: "Short description of the game and what you did on it.",
+    desc: "One bullet.  One mission.In the dark, your bullet is the only light.Trapped in a pitch-black room, you have a tiny circle of light, a red laser, and one bullet. Fire, and watch the bullet ricochet, each bounce sends out a sonar-like pulse that briefly reveals enemies, traps, and explosive barrels. Plan your shot, trigger the chain reaction, and complete the mission.",
     itch: "https://jovi-rulia.itch.io/after-bullet"
+  },
+  {
+    title: "Wack a Bara",
+    shots: [
+      { type:"video", size:"large", title:"Wack a Bara", src: "Asset/UI UX/WB.webp", alt:"", desc:"" }
+    ],
+    role: "3D Environment,UI/UX designer,Vfx Artist ",
+    desc: "Whack a Bara is a retro-themed 3D game with fast-paced gameplay that requires players to aim accurately and quickly to earn points and scores. This Game is designed for GJ+ID25.",
+    itch: "https://rozl.itch.io/whack-a-bara"
+  },
+  {
+    title: "Wilson",
+    shots: [
+      { type:"video", size:"large", title:"Wack a Bara", src: "Asset/UI UX/UIUX 2_00342.webp", alt:"", desc:"" }
+    ],
+    role: "3D Environment ,Vfx Artist, UI/UX designer ",
+    desc: "Wilson is a 3D FPS platformer experience where movement momentum is the ultimate key to survival. Trapped in a vertical and complex underground facility.",
+    itch: "https://rozl.itch.io/whack-a-bara"
   }
 ];
 
@@ -866,7 +884,7 @@ $("#tools").innerHTML = SITE.tools.map(t => {
 $("#about-text").textContent = SITE.about;
 $("#about-rows").innerHTML = SITE.aboutRows.concat([["Tools", SITE.tools.map(t => t.name).join(", ")]]).map(r => `<div><span>${esc(r[0])}</span><span>${esc(r[1])}</span></div>`).join("");
 const pieces = CATEGORIES.reduce((n, c) => n + c.works.length, 0);
-$("#stats").innerHTML = [[CATEGORIES.length, "disciplines"], [pieces, "pieces"], [SITE.tools.length, "tools"]].map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join("");
+$("#stats").innerHTML = [[3, "Skills"], ["10+", "Works"], [SITE.tools.length, "Tools"]].map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join("");
 $("#portrait").innerHTML = SITE.photo
   ? `<img class="lg" src="${esc(SITE.photo)}" alt=""><img src="${esc(SITE.photo)}" alt="Portrait of ${esc(SITE.name)}">`
   : "";
